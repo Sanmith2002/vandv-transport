@@ -1,26 +1,121 @@
-@import "tailwindcss";
+/* ============================================
+   VANDV TRANSPORT — Global Styles
+   ============================================ */
 
+/* ── 1. CSS Custom Properties (design tokens) ── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Colors */
+  --color-black:       #0a0a0a;
+  --color-white:       #fafaf8;
+  --color-cream:       #f5f0e8;
+  --color-sand:        #e8dcc8;
+  --color-accent:      #c8a96e;   /* warm gold — travel/luxury feel */
+  --color-accent-dark: #8a6f3e;
+  --color-muted:       #6b6560;
+
+  /* Typography */
+  --font-sans:   'Inter', system-ui, -apple-system, sans-serif;
+  --font-serif:  'Playfair Display', Georgia, serif;  /* for big display headings */
+
+  /* Spacing */
+  --section-padding: clamp(5rem, 10vw, 10rem);
+
+  /* Transitions */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);   /* fast in, slow settle */
+  --ease-in-out:   cubic-bezier(0.87, 0, 0.13, 1);  /* smooth both ways */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ── 2. Reset — normalize browser differences ── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── 3. Root setup ──
+   Why html height 100%? So Lenis can take full control of scroll.
+   Why overflow hidden on html? Lenis manages scroll, not the browser.
+   WHY scrollbar-gutter: stable? Prevents layout shift when scrollbar appears.
+*/
+html {
+  height: 100%;
+  overflow: hidden;                /* Lenis takes over — explained in Step 4 */
+  scrollbar-gutter: stable;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  height: 100%;
+  overflow: hidden;                /* Lenis manages all scroll */
+  background-color: var(--color-black);
+  color: var(--color-white);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;  /* crisper text on Mac */
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── 4. The scroll container Lenis will use ── */
+/* We'll add this to the layout wrapper */
+
+/* ── 5. Typography scale ── */
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+h1 { font-size: clamp(3rem, 8vw, 8rem); }
+h2 { font-size: clamp(2rem, 5vw, 5rem); }
+h3 { font-size: clamp(1.5rem, 3vw, 3rem); }
+
+p {
+  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+  line-height: 1.75;
+  color: var(--color-muted);
+}
+
+/* ── 6. Images — sensible defaults ── */
+img, video {
+  display: block;
+  max-width: 100%;
+}
+
+/* ── 7. Links ── */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ── 8. Utility classes ── */
+.container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 clamp(1.5rem, 5vw, 4rem);
+}
+
+/* Used to hide text while preserving layout (overflow clip) */
+.clip-text {
+  overflow: hidden;
+}
+
+/* ── 9. GSAP will-change hints (performance) ──
+   Tell the GPU in advance which elements will animate.
+   Apply this class to elements you'll animate with GSAP.
+*/
+.will-animate {
+  will-change: transform, opacity;
+}
+
+/* ── 10. Lenis smooth scroll target ──
+   Lenis needs ONE element it controls.
+   We set this on the main wrapper in layout.tsx
+*/
+[data-lenis-scroll] {
+  overflow: auto;            /* Lenis watches this */
+  height: 100%;
 }
