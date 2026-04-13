@@ -59,15 +59,24 @@ const containerVariants = {
 
 const wordVariants = {
   hidden: {
-    y: '110%',     // start below the mask — completely hidden
+    y: '110%',
     opacity: 0,
   },
   visible: {
-    y: '0%',       // slide up into view
+    y: '0%',
     opacity: 1,
     transition: {
       duration: 0.75,
-      ease: [0.16, 1, 0.3, 1],  // fast in, slow settle (expo out)
+      /**
+       * WHY "as const":
+       * Framer Motion's TypeScript expects ease to be a specific
+       * tuple type [number, number, number, number] — a bezier curve
+       * with exactly 4 points. Without "as const", TypeScript infers
+       * it as number[] (array of any length) which doesn't match.
+       * "as const" freezes it as a readonly tuple of exactly these
+       * 4 values, which satisfies Framer Motion's type checker.
+       */
+      ease: [0.16, 1, 0.3, 1] as const,
     },
   },
 }
