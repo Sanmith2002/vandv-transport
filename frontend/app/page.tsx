@@ -1,55 +1,35 @@
-/**
- * page.tsx — Home Page
- * ====================
- * This is the root page of your app (the "/" route).
- *
- * In Next.js App Router:
- * - layout.tsx  = persistent shell (Navbar, SmoothScroll)
- * - page.tsx    = the actual page content
- * - template.tsx = re-renders on route change (for page transitions later)
- *
- * We keep this file clean — just importing and stacking sections.
- * Each section is its own component in /components/sections/.
- */
-
-import Navbar from './components/ui/Navbar'
-import Hero   from './components/sections/Hero'
+import Navbar       from './components/ui/Navbar'
+import Hero          from './components/sections/Hero'
+import ImageCatalog  from './components/sections/ImageCatalog'
 
 export default function HomePage() {
   return (
     <main>
       <Navbar />
       <Hero />
+      <ImageCatalog />
 
-      {/*
-        ── Coming up next ──────────────────────────────────────
-        We'll add these sections one by one:
-
-        <StatsBar />          ← animated numbers (visits, tours, years)
-        <Destinations />      ← horizontal scroll gallery
-        <FeaturedTour />      ← pinned scroll with parallax layers
-        <Experiences />       ← clip-path image reveals
-        <Testimonials />      ← smooth carousel
-        <ContactSection />    ← booking form
-        ─────────────────────────────────────────────────────── */}
-
-      {/* Temporary spacer so you can test the hero scroll zoom */}
-      <div style={{
-        height: '200vh',
-        background: 'linear-gradient(to bottom, #0a0a0a, #111)',
+      {/* Placeholder next section — so you can see the unpin transition */}
+      <section style={{
+        minHeight: '100vh',
+        background: 'var(--color-bg-deep)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
+        position: 'relative',
+        zIndex: 2,
       }}>
         <p style={{
-          color: 'rgba(255,255,255,0.2)',
-          fontFamily: 'var(--font-playfair), serif',
-          fontSize: '1.5rem',
-          letterSpacing: '0.1em',
+          fontFamily: 'var(--font-serif)',
+          fontSize: 'clamp(1.5rem, 3vw, 2.5rem)',
+          color: 'rgba(59,158,255,0.25)',
+          letterSpacing: '0.05em',
+          fontStyle: 'italic',
+          textAlign: 'center',
         }}>
-          — Next sections coming —
+          Destinations section coming next →
         </p>
-      </div>
+      </section>
     </main>
   )
 }

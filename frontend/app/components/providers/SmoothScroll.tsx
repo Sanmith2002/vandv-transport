@@ -1,107 +1,58 @@
 'use client'
 
 /**
- * SmoothScroll.tsx — Lenis Smooth Scroll Provider
- * ================================================
- * 
- * WHY THIS EXISTS:
- * The browser's default scroll is "digital" — it jumps pixel by pixel
- * with no inertia. Lenis replaces it with a physics-based scroll that
- * has momentum, deceleration, and feels like native iOS scrolling.
- * 
- * HOW IT WORKS:
- * 1. We hide the browser's actual scroll (overflow: hidden on html/body)
- * 2. Lenis intercepts wheel/touch events
- * 3. It updates a virtual scroll position with easing applied
- * 4. On every animation frame (raf), it translates the content instead
- * 
- * GSAP SYNC:
- * GSAP's ScrollTrigger reads window.scrollY to know where you are.
- * But Lenis overrides scroll, so ScrollTrigger would be out of sync.
- * We fix this by telling Lenis to emit scroll events that GSAP listens to.
+ * SmoothScroll.tsx — Fixed Lenis Setup
+ * ======================================
+ *
+ * WHAT CHANGED FROM v1:
+ * - Removed the wrapper <div> entirely
+ * - Removed overflow:hidden from html/body (in globals.css)
+ * - Lenis now targets the WINDOW directly (default behaviour)
+ *
+ * WHY v1 BROKE MOUSE WHEEL:
+ * When you set overflow:hidden on html/body, the browser sees
+ * no scrollable content and ignores wheel events entirely.
+ * Lenis never received them, so nothing moved.
+ *
+ * HOW THIS VERSION WORKS:
+ * 1. Body scrolls normally (no overflow hidden)
+ * 2. Lenis intercepts 'wheel' and 'touch' events on the window
+ * 3. It cancels the native scroll and replaces it with its own
+ *    smooth animation using requestAnimationFrame
+ * 4. GSAP ticker drives Lenis's RAF so they stay frame-perfect
  */
 
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-// Register ScrollTrigger plugin with GSAP — do this once, globally
 gsap.registerPlugin(ScrollTrigger)
 
-interface SmoothScrollProps {
-  children: React.ReactNode
-}
-
-export default function SmoothScroll({ children }: SmoothScrollProps) {
-  const lenisRef = useRef<Lenis | null>(null)
-  const wrapperRef = useRef<HTMLDivElement>(null)
-
+export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    // ── Create Lenis instance ──
     const lenis = new Lenis({
-      /**
-       * duration: how long the scroll animation lasts (in seconds).
-       * Higher = more smooth/floaty. Lower = snappier.
-       * 1.2 is the sweet spot for travel/luxury sites.
-       */
       duration: 1.2,
-
-      /**
-       * easing: the curve of scroll deceleration.
-       * This function means: starts fast, decelerates exponentially.
-       * The formula: 1 - 2^(-10t) creates that "settling" feeling.
-       */
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-
-      /**
-       * orientation: 'vertical' (default) or 'horizontal'
-       */
       orientation: 'vertical',
-
-      /**
-       * gestureOrientation: which gesture direction to intercept
-       */
-      gestureOrientation: 'vertical',
-
-      /**
-       * smoothWheel: apply smoothing to mouse wheel events.
-       * Without this, only touch/trackpad gets smooth.
-       */
       smoothWheel: true,
     })
 
-    lenisRef.current = lenis
-
-    // ── Sync Lenis with GSAP ScrollTrigger ──
-    // Every time Lenis scrolls, tell ScrollTrigger about it.
-    // Without this, scroll-triggered animations fire at wrong positions.
+    // Keep GSAP ScrollTrigger in sync with Lenis scroll position
     lenis.on('scroll', ScrollTrigger.update)
 
-    // ── The RAF (requestAnimationFrame) loop ──
-    // On every frame, GSAP ticker calls lenis.raf(time)
-    // This makes Lenis update its scroll position.
-    // We use GSAP's ticker instead of our own RAF so they stay in sync.
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000) // GSAP time is in seconds, Lenis wants ms
-    })
-
-    // Tell GSAP not to add its own lag smoothing (Lenis handles this)
+    // Store ref to the RAF function so we can remove it on cleanup
+    // (Arrow functions can't be removed if you create a new one each time)
+    const rafFn = (time: number) => lenis.raf(time * 1000)
+    gsap.ticker.add(rafFn)
     gsap.ticker.lagSmoothing(0)
 
-    // ── Cleanup ──
-    // When component unmounts, destroy Lenis and remove the ticker
     return () => {
-      gsap.ticker.remove((time) => lenis.raf(time * 1000))
+      gsap.ticker.remove(rafFn)
       lenis.destroy()
     }
   }, [])
 
-  return (
-    // data-lenis-scroll tells our CSS to make this element scrollable
-    // This is the ONE element Lenis controls
-    <div ref={wrapperRef} data-lenis-scroll>
-      {children}
-    </div>
-  )
+  // No wrapper div — children render directly, window is the scroller
+  return <>{children}</>
 }
